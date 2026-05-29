@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WP Stripe Plans Kit — Demo</title>
+
+<!--
+  Static, no-WordPress preview of the kit's UI. It loads the REAL shipped
+  stylesheet (../assets/css/wpspk.css) so what you see here is exactly what
+  renders on a live site. The checkout button is shimmed to a toast instead of
+  hitting Stripe, since there's no server here.
+
+  Open this file directly in a browser from inside the plugin folder.
+-->
+<link rel="stylesheet" href="../assets/css/wpspk.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:#1a1d2e; margin:0; background:#f6f7fb; }
+  .wrap { max-width:1040px; margin:0 auto; padding:48px 20px; }
+  h1 { margin:0 0 8px; font-size:30px; }
+  .sub { color:#6b7280; margin:0 0 32px; }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); background:#1a1d2e; color:#fff; padding:12px 18px; border-radius:10px; font-size:14px; opacity:0; transition:all .25s ease; z-index:100000; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Membership plans</h1>
+  <p class="sub">Pick the tier that fits. Upgrade or cancel any time.</p>
+
+  <!-- Current-plan banner (free tier) -->
+  <div class="wpspk-banner" data-plan="free" role="status">
+    <span class="wpspk-banner__dot" aria-hidden="true"></span>
+    <span class="wpspk-banner__msg">Upgrade to unlock more features</span>
+    <button type="button" class="wpspk-btn wpspk-btn--sm wpspk-btn--primary" data-wpspk-open>Upgrade</button>
+  </div>
+
+  <div style="height:24px;"></div>
+
+  <!-- Inline pricing grid -->
+  <div class="wpspk-plans wpspk-plans--inline" id="grid"></div>
+
+  <!-- Feature-gated block -->
+  <section style="margin-top:48px;">
+    <h2>Members-only resource</h2>
+    <div class="wpspk-locked" data-wpspk-open data-feature="courses" role="button" tabindex="0" aria-label="Pro members only">
+      <div class="wpspk-locked__teaser" aria-hidden="true">
+        <div style="padding:24px;background:#f8fafc;border-radius:12px;">
+          <h3 style="margin-top:0;">The 2026 Creator Playbook (PDF)</h3>
+          <p>A 60-page deep dive available to Pro members and above.</p>
+        </div>
+      </div>
+      <div class="wpspk-locked__overlay">
+        <svg class="wpspk-locked__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm3 8H9V6a3 3 0 0 1 6 0v3Z"/></svg>
+        <div class="wpspk-locked__title">Pro members only</div>
+        <div class="wpspk-locked__msg">Upgrade to Pro to download the playbook.</div>
+        <span class="wpspk-locked__cta">View plans</span>
+      </div>
+    </div>
+  </section>
+
+  <p style="text-align:center;margin-top:40px;">
+    <button type="button" class="wpspk-btn wpspk-btn--primary" data-wpspk-open>Compare all plans</button>
+  </p>
+
+</div>
+
+<!-- Modal -->
+<div class="wpspk-modal" id="wpspk-modal" aria-hidden="true">
+  <div class="wpspk-modal__backdrop" data-wpspk-close></div>
+  <div class="wpspk-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="wpspk-modal-title">
+    <button type="button" class="wpspk-modal__close" data-wpspk-close aria-label="Close">&times;</button>
+    <div class="wpspk-modal__head">
+      <h2 class="wpspk-modal__title" id="wpspk-modal-title">Choose your plan</h2>
+      <p class="wpspk-modal__sub">Upgrade any time. Cancel any time.</p>
+    </div>
+    <div class="wpspk-plans" id="grid-modal"></div>
+    <div class="wpspk-modal__error" role="alert" aria-live="assertive"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* Sample config — mirrors demo/pricing-page.php exactly. */
+var PLANS = [
+  { slug:'free',    name:'Free',    price:'$0',  per:'',    tagline:'Join the community',         badge:'', highlight:false, current:true,  features:['Community forum access'] },
+  { slug:'starter', name:'Starter', price:'$9',  per:'/mo', tagline:'For curious members',        badge:'', highlight:false, current:false, features:['Community forum access','Member directory listing','Monthly members newsletter'] },
+  { slug:'pro',     name:'Pro',     price:'$29', per:'/mo', tagline:'For active learners',        badge:'Most Popular', highlight:true, current:false, features:['Community forum access','Member directory listing','Monthly members newsletter','Full course library','Live monthly workshops','Priority support'] },
+  { slug:'vip',     name:'VIP',     price:'$99', per:'/mo', tagline:'White-glove, everything in', badge:'', highlight:false, current:false, features:['Community forum access','Member directory listing','Monthly members newsletter','Full course library','Live monthly workshops','Priority support','1-on-1 coaching call','Featured member profile'] }
+];
+
+function cardHTML(p){
+  var cls = 'wpspk-card' + (p.highlight?' wpspk-card--highlight':'') + (p.current?' wpspk-card--current':'');
+  var btnCls = p.highlight ? 'wpspk-btn--primary' : 'wpspk-btn--ghost';
+  var label = p.current ? 'Current plan' : 'Choose ' + p.name;
+  var disabled = p.current ? 'disabled aria-disabled="true"' : '';
+  var feats = p.features.map(function(f){ return '<li>'+f+'</li>'; }).join('');
+  return '<div class="'+cls+'" data-plan="'+p.slug+'">'
+    + (p.badge ? '<span class="wpspk-card__badge">'+p.badge+'</span>' : '')
+    + '<div class="wpspk-card__name">'+p.name+'</div>'
+    + '<div class="wpspk-card__price"><span class="wpspk-card__amt">'+p.price+'</span>'+(p.per?'<span class="wpspk-card__per">'+p.per+'</span>':'')+'</div>'
+    + '<div class="wpspk-card__tagline">'+p.tagline+'</div>'
+    + '<ul class="wpspk-card__features">'+feats+'</ul>'
+    + '<button type="button" class="wpspk-btn '+btnCls+' wpspk-choose" data-plan="'+p.slug+'" '+disabled+'>'+label+'</button>'
+    + '</div>';
+}
+function render(id){ document.getElementById(id).innerHTML = PLANS.map(cardHTML).join(''); }
+render('grid'); render('grid-modal');
+
+/* Interactions (demo shim of assets/js/wpspk.js) */
+var modal = document.getElementById('wpspk-modal');
+function open(){ modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false'); document.documentElement.style.overflow='hidden'; }
+function close(){ modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true'); document.documentElement.style.overflow=''; }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.className='toast show'; setTimeout(function(){ t.className='toast'; },2600); }
+
+document.addEventListener('click', function(e){
+  if(e.target.closest('[data-wpspk-open]')){ e.preventDefault(); open(); return; }
+  if(e.target.closest('[data-wpspk-close]')){ e.preventDefault(); close(); return; }
+  var c = e.target.closest('.wpspk-choose');
+  if(c && !c.disabled){ e.preventDefault(); toast('Demo: would redirect to Stripe Checkout for "'+c.getAttribute('data-plan')+'"'); }
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && modal.classList.contains('is-open')) close(); });
+</script>
+</body>
+</html>
