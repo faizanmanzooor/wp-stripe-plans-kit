@@ -1,0 +1,23 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build / dist
+*.zip
+/dist/
+/build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-*
+
+# Logs & env
+*.log
+.env
+.env.*
+
+# WordPress local
+wp-cli.local.yml
