@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       WP Stripe Plans Kit
- * Plugin URI:        https://github.com/faizan-media/wp-stripe-plans-kit
+ * Plugin URI:        https://github.com/faizanmanzooor/wp-stripe-plans-kit
  * Description:        A lightweight, dependency-free toolkit for tiered membership plans (free → starter → pro → vip), a plan-picker popup modal, feature gating, and native Stripe Checkout. Built for developers as a drop-in foundation, not a bloated membership suite.
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Faizan Media
- * Author URI:        https://github.com/faizan-media
+ * Author URI:        https://github.com/faizanmanzooor
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       wp-stripe-plans-kit

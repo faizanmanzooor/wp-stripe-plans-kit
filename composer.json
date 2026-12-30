@@ -1,5 +1,5 @@
 {
-    "name": "faizan-media/wp-stripe-plans-kit",
+    "name": "faizanmanzooor/wp-stripe-plans-kit",
     "description": "Dependency-free WordPress toolkit for tiered plans, a plan-picker popup, feature gating, and native Stripe Checkout.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: WP Stripe Plans Kit 1.0.0\n"
-"Report-Msgid-Bugs-To: https://github.com/faizan-media/wp-stripe-plans-kit/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/faizanmanzooor/wp-stripe-plans-kit/issues\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
